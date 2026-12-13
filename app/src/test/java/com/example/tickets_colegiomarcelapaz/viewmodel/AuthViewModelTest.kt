@@ -128,7 +128,7 @@ class AuthViewModelTest {
 
     @Test
     fun `registro correcto guarda la sesion`() = runTest {
-        coEvery { repository.registrar(any(), any(), any()) } returns usuario
+        coEvery { repository.registrar(any(), any(), any(), any()) } returns usuario
         val viewModel = crearViewModel()
         viewModel.llenarRegistro()
         var exito = false
@@ -141,7 +141,7 @@ class AuthViewModelTest {
 
     @Test
     fun `registro con correo repetido muestra el error 409`() = runTest {
-        coEvery { repository.registrar(any(), any(), any()) } throws httpError(409)
+        coEvery { repository.registrar(any(), any(), any(), any()) } throws httpError(409)
         val viewModel = crearViewModel()
         viewModel.llenarRegistro()
 
@@ -152,7 +152,7 @@ class AuthViewModelTest {
 
     @Test
     fun `registro rechazado por validacion muestra el error 400`() = runTest {
-        coEvery { repository.registrar(any(), any(), any()) } throws httpError(400)
+        coEvery { repository.registrar(any(), any(), any(), any()) } throws httpError(400)
         val viewModel = crearViewModel()
         viewModel.llenarRegistro()
 

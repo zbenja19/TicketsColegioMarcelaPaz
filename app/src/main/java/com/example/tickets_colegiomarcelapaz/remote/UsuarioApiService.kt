@@ -9,12 +9,14 @@ data class UsuarioDto(
     val id: Long,
     val nombre: String,
     val email: String,
+    val rol: String? = null,
 )
 
 data class RegistroRequest(
     val nombre: String,
     val email: String,
     val password: String,
+    val rol: String = "DOCENTE",
 )
 
 data class LoginRequest(

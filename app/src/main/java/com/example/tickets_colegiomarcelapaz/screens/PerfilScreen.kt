@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun PerfilScreen(nombre: String, email: String, onLogout: () -> Unit) {
+fun PerfilScreen(nombre: String, email: String, rol: String, onLogout: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -49,6 +49,7 @@ fun PerfilScreen(nombre: String, email: String, onLogout: () -> Unit) {
         }
         Text(nombre, style = MaterialTheme.typography.headlineSmall)
         Text(email, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(rol, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 
         OutlinedButton(
             onClick = onLogout,

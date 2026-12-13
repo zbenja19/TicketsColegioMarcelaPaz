@@ -1,6 +1,7 @@
 package com.example.tickets_colegiomarcelapaz.viewmodel
 
 import com.example.tickets_colegiomarcelapaz.MainDispatcherRule
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.data.SessionManager
 import com.example.tickets_colegiomarcelapaz.data.Ticket
 import com.example.tickets_colegiomarcelapaz.repository.TicketRepository
@@ -51,6 +52,7 @@ class TicketViewModelTest {
     fun setUp() {
         every { session.usuarioId } returns flowOf(1L)
         every { repository.tickets(1) } returns flowOf(listOf(baja, alta, media))
+        every { repository.todos() } returns flowOf(listOf(baja, alta, media))
     }
 
     @Test
@@ -102,10 +104,30 @@ class TicketViewModelTest {
     fun `error HTTP al avanzar estado muestra el codigo`() = runTest {
         coEvery { repository.avanzarEstado(any()) } throws HttpException(Response.error<Unit>(500, "".toResponseBody()))
         val viewModel = TicketViewModel(repository, session)
+        viewModel.configurarRol(Rol.Auxiliar)
 
         viewModel.avanzarEstado(alta)
 
         assertEquals("Error del servidor (500).", viewModel.error.value)
+    }
+
+    @Test
+    fun `un docente no puede avanzar el estado`() = runTest {
+        val viewModel = TicketViewModel(repository, session)
+
+        viewModel.avanzarEstado(alta)
+
+        assertEquals("Tu rol no permite cambiar el estado.", viewModel.error.value)
+        coVerify(exactly = 0) { repository.avanzarEstado(any()) }
+    }
+
+    @Test
+    fun `un rol que ve todo sincroniza todos los tickets`() = runTest {
+        val viewModel = TicketViewModel(repository, session)
+
+        viewModel.configurarRol(Rol.Inspector)
+
+        coVerify { repository.sincronizarTodos() }
     }
 
     @Test
