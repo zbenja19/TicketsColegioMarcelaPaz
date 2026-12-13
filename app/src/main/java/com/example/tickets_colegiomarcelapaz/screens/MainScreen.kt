@@ -46,6 +46,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.navigation.Routes
+import com.example.tickets_colegiomarcelapaz.viewmodel.PerfilForm
 import kotlinx.coroutines.launch
 
 private data class Pestana(val ruta: String, val titulo: String, val icono: ImageVector)
@@ -63,6 +64,13 @@ fun MainScreen(
     email: String,
     usuarioId: Long,
     rol: Rol,
+    perfilForm: PerfilForm,
+    perfilCargando: Boolean,
+    perfilError: String?,
+    onEditarPerfil: () -> Unit,
+    onPerfilNombre: (String) -> Unit,
+    onPerfilEmail: (String) -> Unit,
+    onGuardarPerfil: (onListo: () -> Unit) -> Unit,
     onNuevoTicket: () -> Unit,
     onAbrirPdf: (Long) -> Unit,
     onLogout: () -> Unit,
@@ -163,7 +171,19 @@ fun MainScreen(
                     DocumentosScreen(onAbrirPdf = onAbrirPdf)
                 }
                 composable(Routes.PERFIL) {
-                    PerfilScreen(nombre = nombre, email = email, rol = rol.etiqueta, onLogout = { confirmarSalida = true })
+                    PerfilScreen(
+                        nombre = nombre,
+                        email = email,
+                        rol = rol.etiqueta,
+                        form = perfilForm,
+                        cargando = perfilCargando,
+                        errorMessage = perfilError,
+                        onEditar = onEditarPerfil,
+                        onNombreChange = onPerfilNombre,
+                        onEmailChange = onPerfilEmail,
+                        onGuardar = onGuardarPerfil,
+                        onLogout = { confirmarSalida = true },
+                    )
                 }
             }
         }

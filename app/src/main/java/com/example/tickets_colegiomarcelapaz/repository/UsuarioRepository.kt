@@ -2,6 +2,7 @@ package com.example.tickets_colegiomarcelapaz.repository
 
 import com.example.tickets_colegiomarcelapaz.data.Usuario
 import com.example.tickets_colegiomarcelapaz.data.UsuarioDao
+import com.example.tickets_colegiomarcelapaz.remote.ActualizarPerfilRequest
 import com.example.tickets_colegiomarcelapaz.remote.LoginRequest
 import com.example.tickets_colegiomarcelapaz.remote.RegistroRequest
 import com.example.tickets_colegiomarcelapaz.remote.UsuarioApiService
@@ -22,6 +23,11 @@ class UsuarioRepository(
     suspend fun login(email: String, password: String): Usuario {
         val usuario = api.login(LoginRequest(normalizar(email), password))
         return guardarEnCache(usuario)
+    }
+
+    suspend fun actualizarPerfil(id: Long, nombre: String, email: String): Usuario {
+        val actualizado = api.actualizarPerfil(id, ActualizarPerfilRequest(nombre.trim(), normalizar(email)))
+        return guardarEnCache(actualizado)
     }
 
     suspend fun obtenerPorId(id: Long): Usuario? = try {
