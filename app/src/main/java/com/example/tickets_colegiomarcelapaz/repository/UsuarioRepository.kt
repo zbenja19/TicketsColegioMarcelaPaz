@@ -4,7 +4,9 @@ import com.example.tickets_colegiomarcelapaz.data.Usuario
 import com.example.tickets_colegiomarcelapaz.data.UsuarioDao
 import com.example.tickets_colegiomarcelapaz.remote.ActualizarPerfilRequest
 import com.example.tickets_colegiomarcelapaz.remote.LoginRequest
+import com.example.tickets_colegiomarcelapaz.remote.RecuperarRequest
 import com.example.tickets_colegiomarcelapaz.remote.RegistroRequest
+import com.example.tickets_colegiomarcelapaz.remote.RestablecerRequest
 import com.example.tickets_colegiomarcelapaz.remote.UsuarioApiService
 import com.example.tickets_colegiomarcelapaz.remote.UsuarioDto
 import java.io.IOException
@@ -28,6 +30,13 @@ class UsuarioRepository(
     suspend fun actualizarPerfil(id: Long, nombre: String, email: String): Usuario {
         val actualizado = api.actualizarPerfil(id, ActualizarPerfilRequest(nombre.trim(), normalizar(email)))
         return guardarEnCache(actualizado)
+    }
+
+    suspend fun solicitarCodigo(email: String): String =
+        api.recuperar(RecuperarRequest(normalizar(email))).codigo
+
+    suspend fun restablecer(email: String, codigo: String, password: String) {
+        api.restablecer(RestablecerRequest(normalizar(email), codigo.trim(), password))
     }
 
     suspend fun obtenerPorId(id: Long): Usuario? = try {

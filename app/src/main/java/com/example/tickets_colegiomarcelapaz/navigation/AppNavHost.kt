@@ -25,6 +25,7 @@ import com.example.tickets_colegiomarcelapaz.screens.LoginScreen
 import com.example.tickets_colegiomarcelapaz.screens.MainScreen
 import com.example.tickets_colegiomarcelapaz.screens.NuevoTicketScreen
 import com.example.tickets_colegiomarcelapaz.screens.PdfViewerScreen
+import com.example.tickets_colegiomarcelapaz.screens.RecuperarScreen
 import com.example.tickets_colegiomarcelapaz.screens.RegisterScreen
 import com.example.tickets_colegiomarcelapaz.screens.WelcomeScreen
 import com.example.tickets_colegiomarcelapaz.ui.theme.BrandNavy
@@ -79,7 +80,14 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
                 onNavigateToRegister = {
                     navController.navigate(Routes.REGISTER) { popUpTo(Routes.WELCOME) }
                 },
+                onOlvide = { navController.navigate(Routes.RECUPERAR) },
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.RECUPERAR) {
+            RecuperarScreen(
+                onBack = { navController.popBackStack() },
+                onRestablecida = { navController.popBackStack() },
             )
         }
         composable(Routes.REGISTER) {
