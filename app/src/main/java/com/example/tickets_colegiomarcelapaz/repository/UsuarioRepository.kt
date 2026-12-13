@@ -14,8 +14,8 @@ class UsuarioRepository(
     private val api: UsuarioApiService,
 ) {
 
-    suspend fun registrar(nombre: String, email: String, password: String): Usuario {
-        val creado = api.registrar(RegistroRequest(nombre.trim(), normalizar(email), password))
+    suspend fun registrar(nombre: String, email: String, password: String, rol: String = "DOCENTE"): Usuario {
+        val creado = api.registrar(RegistroRequest(nombre.trim(), normalizar(email), password, rol))
         return guardarEnCache(creado)
     }
 
@@ -33,7 +33,7 @@ class UsuarioRepository(
     }
 
     private suspend fun guardarEnCache(dto: UsuarioDto): Usuario {
-        val usuario = Usuario(id = dto.id, nombre = dto.nombre, email = dto.email)
+        val usuario = Usuario(id = dto.id, nombre = dto.nombre, email = dto.email, rol = dto.rol ?: "DOCENTE")
         dao.guardar(usuario)
         return usuario
     }

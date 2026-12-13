@@ -16,6 +16,15 @@ class TicketRepository(
 
     fun tickets(usuarioId: Long) = dao.listarPorUsuario(usuarioId)
 
+    fun todos() = dao.listarTodos()
+
+    suspend fun sincronizarTodos() {
+        val remotos = api.listarTodos()
+        val fotos = dao.listarTodos().first().associate { it.id to it.fotoRuta }
+        dao.guardarTodos(remotos.map { it.aEntidad(fotos[it.id]) })
+        dao.borrarAusentesTodos(remotos.map { it.id })
+    }
+
     suspend fun sincronizar(usuarioId: Long) {
         val remotos = api.listar(usuarioId)
         val fotos = dao.listarPorUsuario(usuarioId).first().associate { it.id to it.fotoRuta }

@@ -20,6 +20,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.screens.LoginScreen
 import com.example.tickets_colegiomarcelapaz.screens.MainScreen
 import com.example.tickets_colegiomarcelapaz.screens.NuevoTicketScreen
@@ -92,6 +93,7 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
                 onEmailChange = authViewModel::onRegisterEmail,
                 onPasswordChange = authViewModel::onRegisterPassword,
                 onConfirmarChange = authViewModel::onRegisterConfirmar,
+                onRolChange = authViewModel::onRegisterRol,
                 onSubmit = { authViewModel.registrar { navController.irAMainLimpio() } },
                 onNavigateToLogin = {
                     navController.navigate(Routes.LOGIN) { popUpTo(Routes.WELCOME) }
@@ -103,6 +105,8 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
             MainScreen(
                 nombre = state.usuario?.nombre ?: "",
                 email = state.usuario?.email ?: "",
+                usuarioId = state.usuario?.id ?: 0L,
+                rol = Rol.desde(state.usuario?.rol),
                 onNuevoTicket = { navController.navigate(Routes.NUEVO_TICKET) },
                 onAbrirPdf = { id -> navController.navigate(Routes.pdf(id)) },
                 onLogout = {

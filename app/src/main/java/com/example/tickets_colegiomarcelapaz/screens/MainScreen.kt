@@ -44,6 +44,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.navigation.Routes
 import kotlinx.coroutines.launch
 
@@ -60,6 +61,8 @@ private val PESTANAS = listOf(
 fun MainScreen(
     nombre: String,
     email: String,
+    usuarioId: Long,
+    rol: Rol,
     onNuevoTicket: () -> Unit,
     onAbrirPdf: (Long) -> Unit,
     onLogout: () -> Unit,
@@ -154,13 +157,13 @@ fun MainScreen(
                 exitTransition = { fadeOut(tween(250)) },
             ) {
                 composable(Routes.HOME) {
-                    HomeScreen(nombre = nombre, onNuevoTicket = onNuevoTicket)
+                    HomeScreen(nombre = nombre, usuarioId = usuarioId, rol = rol, onNuevoTicket = onNuevoTicket)
                 }
                 composable(Routes.DOCUMENTOS) {
                     DocumentosScreen(onAbrirPdf = onAbrirPdf)
                 }
                 composable(Routes.PERFIL) {
-                    PerfilScreen(nombre = nombre, email = email, onLogout = { confirmarSalida = true })
+                    PerfilScreen(nombre = nombre, email = email, rol = rol.etiqueta, onLogout = { confirmarSalida = true })
                 }
             }
         }

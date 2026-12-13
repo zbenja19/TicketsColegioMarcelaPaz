@@ -15,6 +15,9 @@ interface TicketApiService {
     @GET("api/tickets")
     suspend fun listar(@Query("usuarioId") usuarioId: Long): List<TicketDto>
 
+    @GET("api/tickets/todos")
+    suspend fun listarTodos(): List<TicketDto>
+
     @GET("api/tickets/{id}")
     suspend fun buscar(@Path("id") id: Long): TicketDto
 

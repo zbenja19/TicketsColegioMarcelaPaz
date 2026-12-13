@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.tickets_colegiomarcelapaz.TicketsApp
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.data.SessionManager
 import com.example.tickets_colegiomarcelapaz.data.Usuario
 import com.example.tickets_colegiomarcelapaz.repository.UsuarioRepository
@@ -44,6 +45,7 @@ data class RegisterForm(
     val email: String = "",
     val password: String = "",
     val confirmar: String = "",
+    val rol: Rol = Rol.Docente,
     val intentado: Boolean = false,
 ) {
     val nombreError get() = if (intentado) validateName(nombre) else null
@@ -91,6 +93,7 @@ class AuthViewModel(
     fun onRegisterEmail(v: String) = _registerForm.update { it.copy(email = v) }
     fun onRegisterPassword(v: String) = _registerForm.update { it.copy(password = v) }
     fun onRegisterConfirmar(v: String) = _registerForm.update { it.copy(confirmar = v) }
+    fun onRegisterRol(v: Rol) = _registerForm.update { it.copy(rol = v) }
 
     fun login(onSuccess: () -> Unit) {
         _loginForm.update { it.copy(intentado = true) }
@@ -116,7 +119,7 @@ class AuthViewModel(
         viewModelScope.launch {
             _state.update { it.copy(cargando = true, error = null) }
             try {
-                val usuario = repository.registrar(form.nombre, form.email, form.password)
+                val usuario = repository.registrar(form.nombre, form.email, form.password, form.rol.codigo)
                 iniciarSesion(usuario, onSuccess)
             } catch (e: IOException) {
                 mostrarError(SIN_CONEXION)
