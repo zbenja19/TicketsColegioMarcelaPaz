@@ -99,4 +99,4 @@ Código de los microservicios: https://github.com/fluffoooVEVO/Backend_TicketsCo
 
 - Ramas: `main` (entrega final), `dev` (integración) y `feature/*` (una por funcionalidad, integradas con Pull Request).
 - Commits por integrante: pestaña **Insights → Contributors** del repositorio.
-- Planificación de tareas en Trello: ENLACE_TRELLO
+- Planificación de tareas en Trello: https://trello.com/b/dWTsPXxB/benjamintrujillo-javier-rodriguez
