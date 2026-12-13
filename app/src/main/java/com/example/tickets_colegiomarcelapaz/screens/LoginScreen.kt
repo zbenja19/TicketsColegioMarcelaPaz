@@ -43,6 +43,7 @@ fun LoginScreen(
     onPasswordChange: (String) -> Unit,
     onSubmit: () -> Unit,
     onNavigateToRegister: () -> Unit,
+    onOlvide: () -> Unit,
     onBack: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
@@ -111,6 +112,10 @@ fun LoginScreen(
                 keyboardActions = KeyboardActions(onDone = { submit() }),
             )
 
+            TextButton(onClick = onOlvide, modifier = Modifier.align(Alignment.End)) {
+                Text("¿Olvidaste tu contraseña?")
+            }
+
             BotonPrincipal(texto = "Iniciar sesión", cargando = cargando, onClick = submit)
 
             Row(
@@ -137,6 +142,7 @@ private fun LoginScreenPreview() {
             onPasswordChange = {},
             onSubmit = {},
             onNavigateToRegister = {},
+            onOlvide = {},
             onBack = {},
         )
     }

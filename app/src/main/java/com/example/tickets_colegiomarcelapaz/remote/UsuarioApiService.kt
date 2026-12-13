@@ -25,6 +25,21 @@ data class ActualizarPerfilRequest(
     val email: String,
 )
 
+data class RecuperarRequest(
+    val email: String,
+)
+
+data class RecuperarDto(
+    val mensaje: String,
+    val codigo: String,
+)
+
+data class RestablecerRequest(
+    val email: String,
+    val codigo: String,
+    val password: String,
+)
+
 data class LoginRequest(
     val email: String,
     val password: String,
@@ -37,6 +52,12 @@ interface UsuarioApiService {
 
     @POST("api/usuarios/login")
     suspend fun login(@Body request: LoginRequest): UsuarioDto
+
+    @POST("api/usuarios/recuperar")
+    suspend fun recuperar(@Body request: RecuperarRequest): RecuperarDto
+
+    @POST("api/usuarios/restablecer")
+    suspend fun restablecer(@Body request: RestablecerRequest): UsuarioDto
 
     @GET("api/usuarios/{id}")
     suspend fun buscar(@Path("id") id: Long): UsuarioDto
