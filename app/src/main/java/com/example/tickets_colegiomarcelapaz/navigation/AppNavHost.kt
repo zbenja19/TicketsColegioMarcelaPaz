@@ -102,11 +102,19 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
             )
         }
         composable(Routes.MAIN) {
+            val perfilForm by authViewModel.perfilForm.collectAsStateWithLifecycle()
             MainScreen(
                 nombre = state.usuario?.nombre ?: "",
                 email = state.usuario?.email ?: "",
                 usuarioId = state.usuario?.id ?: 0L,
                 rol = Rol.desde(state.usuario?.rol),
+                perfilForm = perfilForm,
+                perfilCargando = state.cargando,
+                perfilError = state.error,
+                onEditarPerfil = authViewModel::iniciarEdicionPerfil,
+                onPerfilNombre = authViewModel::onPerfilNombre,
+                onPerfilEmail = authViewModel::onPerfilEmail,
+                onGuardarPerfil = { listo -> authViewModel.guardarPerfil(listo) },
                 onNuevoTicket = { navController.navigate(Routes.NUEVO_TICKET) },
                 onAbrirPdf = { id -> navController.navigate(Routes.pdf(id)) },
                 onLogout = {

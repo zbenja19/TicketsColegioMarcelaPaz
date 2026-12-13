@@ -59,6 +59,16 @@ data class RegisterForm(
                 validateConfirmPassword(password, confirmar) == null
 }
 
+data class PerfilForm(
+    val nombre: String = "",
+    val email: String = "",
+    val intentado: Boolean = false,
+) {
+    val nombreError get() = if (intentado) validateName(nombre) else null
+    val emailError get() = if (intentado) validateEmail(email) else null
+    val esValido get() = validateName(nombre) == null && validateEmail(email) == null
+}
+
 class AuthViewModel(
     private val repository: UsuarioRepository,
     private val session: SessionManager,
@@ -72,6 +82,9 @@ class AuthViewModel(
 
     private val _registerForm = MutableStateFlow(RegisterForm())
     val registerForm: StateFlow<RegisterForm> = _registerForm.asStateFlow()
+
+    private val _perfilForm = MutableStateFlow(PerfilForm())
+    val perfilForm: StateFlow<PerfilForm> = _perfilForm.asStateFlow()
 
     init {
         restaurarSesion()
@@ -94,6 +107,40 @@ class AuthViewModel(
     fun onRegisterPassword(v: String) = _registerForm.update { it.copy(password = v) }
     fun onRegisterConfirmar(v: String) = _registerForm.update { it.copy(confirmar = v) }
     fun onRegisterRol(v: Rol) = _registerForm.update { it.copy(rol = v) }
+
+    fun onPerfilNombre(v: String) = _perfilForm.update { it.copy(nombre = v) }
+    fun onPerfilEmail(v: String) = _perfilForm.update { it.copy(email = v) }
+
+    fun iniciarEdicionPerfil() {
+        val usuario = _state.value.usuario ?: return
+        _perfilForm.value = PerfilForm(nombre = usuario.nombre, email = usuario.email)
+        _state.update { it.copy(error = null) }
+    }
+
+    fun guardarPerfil(onSuccess: () -> Unit) {
+        _perfilForm.update { it.copy(intentado = true) }
+        val form = _perfilForm.value
+        val actual = _state.value.usuario ?: return
+        if (!form.esValido || _state.value.cargando) return
+        viewModelScope.launch {
+            _state.update { it.copy(cargando = true, error = null) }
+            try {
+                val usuario = repository.actualizarPerfil(actual.id, form.nombre, form.email)
+                _state.update { it.copy(cargando = false, usuario = usuario) }
+                onSuccess()
+            } catch (e: IOException) {
+                mostrarError(SIN_CONEXION)
+            } catch (e: HttpException) {
+                mostrarError(
+                    when (e.code()) {
+                        409 -> "Ese correo ya está en uso"
+                        400 -> "Los datos no son válidos"
+                        else -> "Error del servidor (${e.code()})"
+                    }
+                )
+            }
+        }
+    }
 
     fun login(onSuccess: () -> Unit) {
         _loginForm.update { it.copy(intentado = true) }
