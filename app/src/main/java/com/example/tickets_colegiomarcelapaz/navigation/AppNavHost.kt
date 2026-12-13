@@ -20,10 +20,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.screens.LoginScreen
 import com.example.tickets_colegiomarcelapaz.screens.MainScreen
 import com.example.tickets_colegiomarcelapaz.screens.NuevoTicketScreen
 import com.example.tickets_colegiomarcelapaz.screens.PdfViewerScreen
+import com.example.tickets_colegiomarcelapaz.screens.RecuperarScreen
 import com.example.tickets_colegiomarcelapaz.screens.RegisterScreen
 import com.example.tickets_colegiomarcelapaz.screens.WelcomeScreen
 import com.example.tickets_colegiomarcelapaz.ui.theme.BrandNavy
@@ -78,7 +80,14 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
                 onNavigateToRegister = {
                     navController.navigate(Routes.REGISTER) { popUpTo(Routes.WELCOME) }
                 },
+                onOlvide = { navController.navigate(Routes.RECUPERAR) },
                 onBack = { navController.popBackStack() },
+            )
+        }
+        composable(Routes.RECUPERAR) {
+            RecuperarScreen(
+                onBack = { navController.popBackStack() },
+                onRestablecida = { navController.popBackStack() },
             )
         }
         composable(Routes.REGISTER) {
@@ -92,6 +101,7 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
                 onEmailChange = authViewModel::onRegisterEmail,
                 onPasswordChange = authViewModel::onRegisterPassword,
                 onConfirmarChange = authViewModel::onRegisterConfirmar,
+                onRolChange = authViewModel::onRegisterRol,
                 onSubmit = { authViewModel.registrar { navController.irAMainLimpio() } },
                 onNavigateToLogin = {
                     navController.navigate(Routes.LOGIN) { popUpTo(Routes.WELCOME) }
@@ -100,9 +110,19 @@ private fun AppNavGraph(authViewModel: AuthViewModel, modifier: Modifier) {
             )
         }
         composable(Routes.MAIN) {
+            val perfilForm by authViewModel.perfilForm.collectAsStateWithLifecycle()
             MainScreen(
                 nombre = state.usuario?.nombre ?: "",
                 email = state.usuario?.email ?: "",
+                usuarioId = state.usuario?.id ?: 0L,
+                rol = Rol.desde(state.usuario?.rol),
+                perfilForm = perfilForm,
+                perfilCargando = state.cargando,
+                perfilError = state.error,
+                onEditarPerfil = authViewModel::iniciarEdicionPerfil,
+                onPerfilNombre = authViewModel::onPerfilNombre,
+                onPerfilEmail = authViewModel::onPerfilEmail,
+                onGuardarPerfil = { listo -> authViewModel.guardarPerfil(listo) },
                 onNuevoTicket = { navController.navigate(Routes.NUEVO_TICKET) },
                 onAbrirPdf = { id -> navController.navigate(Routes.pdf(id)) },
                 onLogout = {

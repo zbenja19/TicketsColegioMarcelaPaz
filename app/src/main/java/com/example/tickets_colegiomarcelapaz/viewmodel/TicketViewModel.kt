@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.tickets_colegiomarcelapaz.TicketsApp
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.data.SessionManager
 import com.example.tickets_colegiomarcelapaz.data.Ticket
 import com.example.tickets_colegiomarcelapaz.repository.TicketRepository
@@ -38,8 +39,17 @@ class TicketViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
-    private val ticketsRaw: StateFlow<List<Ticket>?> = session.usuarioId
-        .flatMapLatest { id -> if (id == null) flowOf(emptyList()) else repository.tickets(id) }
+    private val _rol = MutableStateFlow<Rol>(Rol.Docente)
+    val rol: StateFlow<Rol> = _rol.asStateFlow()
+
+    private val ticketsRaw: StateFlow<List<Ticket>?> = combine(session.usuarioId, _rol) { id, rol -> id to rol }
+        .flatMapLatest { (id, rol) ->
+            when {
+                id == null -> flowOf(emptyList())
+                rol.veTodosLosTickets -> repository.todos()
+                else -> repository.tickets(id)
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val tickets: StateFlow<List<Ticket>?> = combine(
@@ -72,14 +82,27 @@ class TicketViewModel(
         _filtroUrgencia.value = filtro
     }
 
+    fun configurarRol(nuevo: Rol) {
+        if (_rol.value == nuevo) return
+        _rol.value = nuevo
+        recargar()
+    }
+
     fun recargar() {
         viewModelScope.launch {
             val usuarioId = session.usuarioId.first() ?: return@launch
-            ejecutar { repository.sincronizar(usuarioId) }
+            ejecutar {
+                if (_rol.value.veTodosLosTickets) repository.sincronizarTodos()
+                else repository.sincronizar(usuarioId)
+            }
         }
     }
 
     fun avanzarEstado(ticket: Ticket) {
+        if (!_rol.value.puedeAvanzarEstado()) {
+            _error.value = "Tu rol no permite cambiar el estado."
+            return
+        }
         viewModelScope.launch { ejecutar { repository.avanzarEstado(ticket) } }
     }
 

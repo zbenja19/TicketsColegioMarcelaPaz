@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.tickets_colegiomarcelapaz.TicketsApp
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.data.SessionManager
 import com.example.tickets_colegiomarcelapaz.data.Usuario
 import com.example.tickets_colegiomarcelapaz.repository.UsuarioRepository
@@ -44,6 +45,7 @@ data class RegisterForm(
     val email: String = "",
     val password: String = "",
     val confirmar: String = "",
+    val rol: Rol = Rol.Docente,
     val intentado: Boolean = false,
 ) {
     val nombreError get() = if (intentado) validateName(nombre) else null
@@ -55,6 +57,16 @@ data class RegisterForm(
                 validateEmail(email) == null &&
                 validatePassword(password, strict = true) == null &&
                 validateConfirmPassword(password, confirmar) == null
+}
+
+data class PerfilForm(
+    val nombre: String = "",
+    val email: String = "",
+    val intentado: Boolean = false,
+) {
+    val nombreError get() = if (intentado) validateName(nombre) else null
+    val emailError get() = if (intentado) validateEmail(email) else null
+    val esValido get() = validateName(nombre) == null && validateEmail(email) == null
 }
 
 class AuthViewModel(
@@ -70,6 +82,9 @@ class AuthViewModel(
 
     private val _registerForm = MutableStateFlow(RegisterForm())
     val registerForm: StateFlow<RegisterForm> = _registerForm.asStateFlow()
+
+    private val _perfilForm = MutableStateFlow(PerfilForm())
+    val perfilForm: StateFlow<PerfilForm> = _perfilForm.asStateFlow()
 
     init {
         restaurarSesion()
@@ -91,6 +106,41 @@ class AuthViewModel(
     fun onRegisterEmail(v: String) = _registerForm.update { it.copy(email = v) }
     fun onRegisterPassword(v: String) = _registerForm.update { it.copy(password = v) }
     fun onRegisterConfirmar(v: String) = _registerForm.update { it.copy(confirmar = v) }
+    fun onRegisterRol(v: Rol) = _registerForm.update { it.copy(rol = v) }
+
+    fun onPerfilNombre(v: String) = _perfilForm.update { it.copy(nombre = v) }
+    fun onPerfilEmail(v: String) = _perfilForm.update { it.copy(email = v) }
+
+    fun iniciarEdicionPerfil() {
+        val usuario = _state.value.usuario ?: return
+        _perfilForm.value = PerfilForm(nombre = usuario.nombre, email = usuario.email)
+        _state.update { it.copy(error = null) }
+    }
+
+    fun guardarPerfil(onSuccess: () -> Unit) {
+        _perfilForm.update { it.copy(intentado = true) }
+        val form = _perfilForm.value
+        val actual = _state.value.usuario ?: return
+        if (!form.esValido || _state.value.cargando) return
+        viewModelScope.launch {
+            _state.update { it.copy(cargando = true, error = null) }
+            try {
+                val usuario = repository.actualizarPerfil(actual.id, form.nombre, form.email)
+                _state.update { it.copy(cargando = false, usuario = usuario) }
+                onSuccess()
+            } catch (e: IOException) {
+                mostrarError(SIN_CONEXION)
+            } catch (e: HttpException) {
+                mostrarError(
+                    when (e.code()) {
+                        409 -> "Ese correo ya está en uso"
+                        400 -> "Los datos no son válidos"
+                        else -> "Error del servidor (${e.code()})"
+                    }
+                )
+            }
+        }
+    }
 
     fun login(onSuccess: () -> Unit) {
         _loginForm.update { it.copy(intentado = true) }
@@ -116,7 +166,7 @@ class AuthViewModel(
         viewModelScope.launch {
             _state.update { it.copy(cargando = true, error = null) }
             try {
-                val usuario = repository.registrar(form.nombre, form.email, form.password)
+                val usuario = repository.registrar(form.nombre, form.email, form.password, form.rol.codigo)
                 iniciarSesion(usuario, onSuccess)
             } catch (e: IOException) {
                 mostrarError(SIN_CONEXION)

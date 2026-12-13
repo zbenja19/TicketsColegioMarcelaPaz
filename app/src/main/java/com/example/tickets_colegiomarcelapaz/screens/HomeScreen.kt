@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,11 +54,14 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import com.example.tickets_colegiomarcelapaz.viewmodel.ClimaUiState
 import com.example.tickets_colegiomarcelapaz.viewmodel.ClimaViewModel
+import com.example.tickets_colegiomarcelapaz.data.Rol
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     nombre: String,
+    usuarioId: Long,
+    rol: Rol,
     onNuevoTicket: () -> Unit,
     viewModel: TicketViewModel = viewModel(factory = TicketViewModel.Factory),
     climaViewModel: ClimaViewModel = viewModel(factory = ClimaViewModel.Factory),
@@ -68,6 +72,8 @@ fun HomeScreen(
     val error by viewModel.error.collectAsStateWithLifecycle()
     val clima by climaViewModel.estado.collectAsStateWithLifecycle()
     var porEliminar by remember { mutableStateOf<Ticket?>(null) }
+
+    LaunchedEffect(rol) { viewModel.configurarRol(rol) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -81,7 +87,8 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
-                    text = "Tienes ${tickets?.size ?: 0} reporte(s). Toca el estado para avanzarlo.",
+                    text = "${rol.etiqueta} · ${tickets?.size ?: 0} reporte(s)." +
+                        (if (rol.puedeAvanzarEstado()) " Toca el estado para avanzarlo." else ""),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -160,6 +167,8 @@ fun HomeScreen(
                         items(lista, key = { it.id }) { ticket ->
                             TicketCard(
                                 ticket = ticket,
+                                puedeAvanzar = rol.puedeAvanzarEstado(),
+                                puedeEliminar = rol.puedeEliminar(ticket, usuarioId),
                                 onEstado = { viewModel.avanzarEstado(ticket) },
                                 onEliminar = { porEliminar = ticket },
                                 modifier = Modifier.animateItem(),
@@ -170,14 +179,16 @@ fun HomeScreen(
             }
         }
 
-        ExtendedFloatingActionButton(
-            onClick = onNuevoTicket,
-            icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("Nuevo reporte") },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-        )
+        if (rol.puedeCrearTickets()) {
+            ExtendedFloatingActionButton(
+                onClick = onNuevoTicket,
+                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                text = { Text("Nuevo reporte") },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+            )
+        }
     }
 
     porEliminar?.let { ticket ->
@@ -222,6 +233,8 @@ private fun ErrorServidor(mensaje: String, onReintentar: () -> Unit) {
 @Composable
 private fun TicketCard(
     ticket: Ticket,
+    puedeAvanzar: Boolean,
+    puedeEliminar: Boolean,
     onEstado: () -> Unit,
     onEliminar: () -> Unit,
     modifier: Modifier = Modifier,
@@ -243,7 +256,7 @@ private fun TicketCard(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f),
                 )
-                EstadoChip(ticket.estado, onClick = onEstado)
+                EstadoChip(ticket.estado, habilitado = puedeAvanzar, onClick = onEstado)
             }
             Text(
                 text = ticket.descripcion,
@@ -275,8 +288,10 @@ private fun TicketCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onEliminar) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Eliminar reporte")
+                if (puedeEliminar) {
+                    IconButton(onClick = onEliminar) {
+                        Icon(Icons.Filled.Delete, contentDescription = "Eliminar reporte")
+                    }
                 }
             }
         }
@@ -305,7 +320,7 @@ private fun UrgenciaBadge(urgencia: String) {
 }
 
 @Composable
-private fun EstadoChip(estado: String, onClick: () -> Unit) {
+private fun EstadoChip(estado: String, habilitado: Boolean, onClick: () -> Unit) {
     val (fondo, texto) = when (estado) {
         "Abierto" -> Color(0xFFFFE0B2) to Color(0xFF7A4100)
         "En Proceso" -> Color(0xFFBBDEFB) to Color(0xFF0D3C73)
@@ -318,7 +333,7 @@ private fun EstadoChip(estado: String, onClick: () -> Unit) {
     Surface(
         color = fondoAnimado,
         shape = MaterialTheme.shapes.small,
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(enabled = habilitado, onClick = onClick),
     ) {
         Text(
             text = estado,

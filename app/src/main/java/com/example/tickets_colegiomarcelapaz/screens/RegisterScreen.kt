@@ -3,6 +3,8 @@ package com.example.tickets_colegiomarcelapaz.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -19,6 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,9 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.tickets_colegiomarcelapaz.data.Rol
 import com.example.tickets_colegiomarcelapaz.viewmodel.RegisterForm
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,6 +49,7 @@ fun RegisterScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onConfirmarChange: (String) -> Unit,
+    onRolChange: (Rol) -> Unit,
     onSubmit: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onBack: () -> Unit,
@@ -131,6 +137,37 @@ fun RegisterScreen(
                 keyboardActions = KeyboardActions(onDone = { submit() }),
             )
 
+            Text(
+                text = "Tipo de usuario",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Column(Modifier.selectableGroup()) {
+                Rol.TODOS.forEach { opcion ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = form.rol == opcion,
+                                onClick = { onRolChange(opcion) },
+                                role = Role.RadioButton,
+                            )
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = form.rol == opcion, onClick = null)
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text(opcion.etiqueta, style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                opcion.descripcion(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+
             BotonPrincipal(texto = "Crear cuenta", cargando = cargando, onClick = submit)
 
             Row(
@@ -157,6 +194,7 @@ private fun RegisterScreenPreview() {
             onEmailChange = {},
             onPasswordChange = {},
             onConfirmarChange = {},
+            onRolChange = {},
             onSubmit = {},
             onNavigateToLogin = {},
             onBack = {},

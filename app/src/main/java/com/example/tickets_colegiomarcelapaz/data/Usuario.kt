@@ -12,4 +12,5 @@ data class Usuario(
     @PrimaryKey val id: Long,
     val nombre: String,
     val email: String,
+    val rol: String = "DOCENTE",
 )

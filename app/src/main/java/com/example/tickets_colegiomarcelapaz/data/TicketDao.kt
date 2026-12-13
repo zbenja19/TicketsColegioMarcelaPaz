@@ -27,4 +27,10 @@ interface TicketDao {
 
     @Query("SELECT * FROM tickets WHERE usuarioId = :usuarioId ORDER BY fecha DESC")
     fun listarPorUsuario(usuarioId: Long): Flow<List<Ticket>>
+
+    @Query("SELECT * FROM tickets ORDER BY fecha DESC")
+    fun listarTodos(): Flow<List<Ticket>>
+
+    @Query("DELETE FROM tickets WHERE id NOT IN (:ids)")
+    suspend fun borrarAusentesTodos(ids: List<Long>)
 }

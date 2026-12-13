@@ -28,6 +28,12 @@ fun validateConfirmPassword(password: String, confirm: String): String? = when {
     else -> null
 }
 
+fun validateCodigo(value: String): String? = when {
+    value.isBlank() -> "Ingresa el código"
+    !Regex("^\\d{6}$").matches(value.trim()) -> "El código tiene 6 dígitos"
+    else -> null
+}
+
 val SECTORES = listOf("Sala 12", "Biblioteca", "Gimnasio", "Baños", "Patio", "Laboratorio", "Otro")
 val URGENCIAS = listOf("Baja", "Media", "Alta")
 
